@@ -406,6 +406,15 @@ main{position:relative;z-index:1}
 .plink:hover svg{transform:translate(2px,-2px)}
 .plink.soon{color:var(--faint)}
 .plink.soon svg{opacity:.5}
+.card.page-hidden{display:none}
+.pager{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+.pager button{min-width:42px;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.045);color:var(--ink);font:700 13px var(--mono);cursor:pointer;
+  transition:transform .35s var(--spring),border-color .25s,background .25s,opacity .25s}
+.pager button:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(176,123,255,.55)}
+.pager button.active{background:var(--grad);color:#0a0c13;border-color:transparent}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .pg-note{font:600 10.5px var(--mono);color:var(--faint);letter-spacing:.14em;text-transform:uppercase}
 
 /* ══════════════════ CONTACT ══════════════════ */
 .blurb{max-width:58ch;font-size:16.5px;color:#c3ccdf;margin-bottom:40px}
@@ -735,6 +744,7 @@ html.js.full.intro-done .avatar img{opacity:1}
         <span class="sec-note">// grid · each card dragged in by Rook</span>
       </div>
       <div class="grid" id="cardGrid" data-layer="project-grid"></div>
+      <nav class="pager" id="cardPager" aria-label="Project pages"></nav>
     </div></div>
   </section>
 
@@ -827,24 +837,34 @@ html.js.full.intro-done .avatar img{opacity:1}
 // SKILLS — tool chips that the cursors snap into a row (order = snap order)
 const SKILLS = ["TypeScript","React","Next.js","Node.js","Web Audio API","CSS Motion","Socket.IO","Electron","Figma"];
 
-// PROJECTS — 4 cards in the work grid. live / code: "" renders a working
+// PROJECTS — 9 cards in the work grid, paged 4 per page (swipe or 1/2/3). live / code: "" renders a working
 // "Coming soon" button (toast on click) instead of a broken link.
 const PROJECTS = [
   { title:"Raksham AI", desc:"UPI fraud & coercion recognition engine — graph-topology mule-ring detection and coercion scoring under 14ms, wrapped in a live UPI payment sandbox.",
-    tags:["Fraud Graphs","QAOA / Ising","Real-time"], live:"https://raksham-ai.vercel.app/", code:"", img:"assets/project1.png" },
+    tags:["Fraud Graphs","QAOA / Ising","Real-time"], live:"https://raksham-ai.vercel.app/", code:"https://github.com/haldkardevansh-76/Raksham-AI", img:"assets/project1.png" },
   { title:"ResuMetrics", desc:"AI resume & career-gap intelligence — ATS trend tracking, skill-gap audits, a bullet optimizer and a scored interview simulator.",
-    tags:["React SPA","NLP","Career Analytics"], live:"https://resu-metrics-ten.vercel.app/", code:"", img:"assets/project2.png" },
+    tags:["React SPA","NLP","Career Analytics"], live:"https://resu-metrics-ten.vercel.app/", code:"https://github.com/haldkardevansh-76/ResuMetrics", img:"assets/project2.png" },
   { title:"FPS Network Arena", desc:"Browser multiplayer FPS — Three.js + Rapier physics, WebRTC P2P with a 60Hz authoritative Node server, room codes, three modes, three maps and bot fill.",
-    tags:["Three.js","Rapier","WebRTC"], live:"https://three-js-rapier-physics.vercel.app/", code:"", img:"assets/project3.jpg" },
+    tags:["Three.js","Rapier","WebRTC"], live:"https://three-js-rapier-physics.vercel.app/", code:"https://github.com/haldkardevansh-76/Three.js-Rapier-physics", img:"assets/project3.jpg" },
   { title:"Samudra Drishti", desc:"MoES / SIH build — ResU-Net reconstructs 3D ocean temperature (0–2000m) from satellite L4 data, Argo-validated, with cyclone-heat-energy maps.",
-    tags:["ResU-Net","CMEMS L4","MoES SIH"], live:"https://sih-project-two-jade.vercel.app/", code:"", img:"assets/project4.jpg" },
+    tags:["ResU-Net","CMEMS L4","MoES SIH"], live:"https://sih-project-two-jade.vercel.app/", code:"https://github.com/haldkardevansh-76/SIH-PROJECT", img:"assets/project4.jpg" },
+  { title:"BriefReady", desc:"Vague in, clear out — turns a messy client request into confirmed, unclear and missing points, questions to ask, an AI preview and a handoff blueprint. Team ROCKET, CodeWarriors 2026.",
+    tags:["AI Debrief","Hackathon","Team ROCKET"], live:"https://ready-brief-final.vercel.app/", code:"https://github.com/haldkardevansh-76/Ready-Brief-Final", img:"" },
+  { title:"SkillSync", desc:"Stop researching, start learning — pick a target, tick what you know, get a dated roadmap. 50 targets, 325 topics, 398 free resources, no sign-up.",
+    tags:["Roadmaps","EdTech","Free Resources"], live:"https://skillsync-app-iota.vercel.app/", code:"https://github.com/haldkardevansh-76/SkillSync-App", img:"" },
+  { title:"Shasstra-FedEx", desc:"Read-only AI incident investigation agent — finds why a data pipeline broke, cites evidence with confidence, recommends a fix and stops at human approval. Runs fully offline, no API key.",
+    tags:["AI Agent","Read-Only","Offline"], live:"", code:"https://github.com/haldkardevansh-76/Shasstra-FedEx", img:"" },
+  { title:"PULI", desc:"Three tigers, one move — a 20-level mobile-first strategy game based on Aadu Puli Attam, the traditional Lambs and Tigers board game.",
+    tags:["Game","20 Levels","Aadu Puli Attam"], live:"https://puli-snowy.vercel.app/", code:"https://github.com/haldkardevansh-76/PULI", img:"" },
+  { title:"My Portfolio", desc:"My first portfolio, built totally by me with only the HTML and CSS I had learnt while learning the MERN stack. No framework, no JavaScript, hand-written code.",
+    tags:["HTML","CSS","Hand-Coded"], live:"https://haldkardevansh-76.github.io/My-Portfolio/", code:"https://github.com/haldkardevansh-76/My-Portfolio", img:"" },
 ];
 
 // CONTACTS — url:"" keeps the icon visible, adds a "Coming soon" badge, click = toast.
 // mailpop:true opens the "pick an inbox" dialog instead (no link, no badge).
 const CONTACTS = [
-  { name:"GitHub",      icon:"github",   url:"https://github.com/Devansh-Kumar-Haldkar" },
-  { name:"LinkedIn",    icon:"linkedin", url:"" },
+  { name:"GitHub",      icon:"github",   url:"https://github.com/haldkardevansh-76" },
+  { name:"LinkedIn",    icon:"linkedin", url:"https://www.linkedin.com/in/devansh-haldkar-b8b27543b" },
   { name:"X (Twitter)", icon:"x",        url:"" },
   { name:"Discord",     icon:"discord",  url:"" },
   { name:"Gmail",       icon:"mail",     url:"", mailpop:true },
@@ -1093,7 +1113,7 @@ $("#cardGrid").innerHTML=PROJECTS.map((p,i)=>{
     <div class="cardSkin ie">
       <div class="preview">
         <div class="pfb" aria-hidden="true"><b>${mono}</b></div>
-        <img src="${p.img}" alt="${p.title} preview" loading="lazy" decoding="async" onerror="this.remove()"/>
+        ${p.img?`<img src="${p.img}" alt="${p.title} preview" loading="lazy" decoding="async" onerror="this.remove()"/>`:""}
         <div class="spot" aria-hidden="true"></div>
       </div>
       <div class="cardBody" data-cascade>
@@ -1105,6 +1125,35 @@ $("#cardGrid").innerHTML=PROJECTS.map((p,i)=>{
     </div>
   </article>`;
 }).join("");
+
+/* project pagination: 4 cards per page, buttons 1/2/3 + swipe on the grid */
+(function(){
+  const grid=$("#cardGrid"), pager=$("#cardPager"), cards=[...grid.children];
+  const perPage=4, pages=Math.ceil(cards.length/perPage); let page=0;
+  function show(n){
+    page=Math.max(0,Math.min(pages-1,n));
+    cards.forEach((c,i)=>{
+      const on=Math.floor(i/perPage)===page;
+      c.classList.toggle("page-hidden",!on);
+      if(on){c.classList.add("built");c.style.opacity="1";c.style.transform="none";}
+    });
+    pager.innerHTML=
+      `<button type="button" data-pg="prev" ${page===0?"disabled":""} aria-label="Previous projects">←</button>`+
+      Array.from({length:pages},(_,i)=>`<button type="button" data-pg="${i}" class="${i===page?"active":""}" aria-label="Projects page ${i+1}">${i+1}</button>`).join("")+
+      `<button type="button" data-pg="next" ${page===pages-1?"disabled":""} aria-label="Next projects">→</button>`+
+      `<span class="pg-note">swipe or tap · page ${page+1} of ${pages}</span>`;
+    pager.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      const v=b.dataset.pg; show(v==="prev"?page-1:v==="next"?page+1:+v);
+    }));
+  }
+  let tx=null;
+  grid.addEventListener("touchstart",e=>{tx=e.changedTouches[0].clientX},{passive:true});
+  grid.addEventListener("touchend",e=>{
+    if(tx===null)return; const dx=e.changedTouches[0].clientX-tx; tx=null;
+    if(Math.abs(dx)>50)show(page+(dx<0?1:-1));
+  },{passive:true});
+  show(0);
+})();
 
 $("#year").textContent=new Date().getFullYear();
 /* ═══════════════════ GHOST CURSORS ═══════════════════
@@ -1243,7 +1292,7 @@ function cacheAll(){
     }
     if(sec.kind==="work"){
       /* card 0 is Rook's flight — Nova joins from card 1 and rides each landing */
-      sec.cards.forEach((c,i)=>{if(i>0)push(CARD.wS(i)+.03,.04,CARD.dur,c.rect.x+12,c.rect.y+12)});
+      sec.cards.forEach((c,i)=>{if(i>0&&i<4)push(CARD.wS(i)+.03,.04,CARD.dur,c.rect.x+12,c.rect.y+12)});
     }
   });
 }
@@ -1349,6 +1398,7 @@ function sectionTick(sec,bp,y){
   }
   if(sec.kind==="work"){
     sec.cards.forEach((c,i)=>{
+      if(i>=4)return; /* pages 2-3 appear via the pager, not the scroll build */
       const cu=seg(bp,CARD.wS(i),CARD.wS(i)+CARD.dur);
       const E=eEl(cu);
       const dx=(c.start.x-c.rect.x)*(1-E), dy=(c.start.y-c.rect.y)*(1-E);
